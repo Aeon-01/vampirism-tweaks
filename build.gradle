@@ -187,12 +187,7 @@ idea {
         downloadJavadoc = true
     }
 }
-repositories {
-    flatDir {
-        dirs 'libs'
-    }
+dependencies {
+    compileOnly files('libs/Vampirism-1.21-1.10.13.jar')
 }
 
-dependencies {
-    compileOnly name: 'Vampirism-1.21.1-1.10.13'
-}
