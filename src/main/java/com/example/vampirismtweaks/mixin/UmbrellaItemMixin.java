@@ -1,28 +1,39 @@
 package com.example.vampirismtweaks.mixin;
 
 import de.teamlapen.vampirism.items.UmbrellaItem;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = UmbrellaItem.class, remap = false)
-public class UmbrellaItemMixin {
+public abstract class UmbrellaItemMixin extends Item {
 
-    @ModifyVariable(
-        method = "inventoryTick",
-        at = @At("HEAD"),
-        argsOnly = true
+    public UmbrellaItemMixin(Properties properties) {
+        super(properties);
+    }
+
+    // Копируем родные модификаторы зонта (замедление -35%), но применяем их на обе руки (HAND)
+    @Inject(
+        method = "getDefaultAttributeModifiers",
+        at = @At("RETURN"),
+        cancellable = true,
+        require = 0
     )
-    private boolean treatOffhandAsSelected(boolean isSelected, ItemStack stack, Level level, Entity entity, int slotId) {
-        if (!isSelected && entity instanceof Player player) {
-            if (player.getOffhandItem() == stack) {
-                return true;
-            }
+    private void applyModifiersToBothHands(CallbackInfoReturnable<ItemAttributeModifiers> cir) {
+        ItemAttributeModifiers original = cir.getReturnValue();
+        if (original == null) return;
+
+        ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
+        for (ItemAttributeModifiers.Entry entry : original.modifiers()) {
+            EquipmentSlotGroup slot = entry.slot() == EquipmentSlotGroup.MAINHAND
+                ? EquipmentSlotGroup.HAND
+                : entry.slot();
+            builder.add(entry.attribute(), entry.modifier(), slot);
         }
-        return isSelected;
+        cir.setReturnValue(builder.build());
     }
 }
