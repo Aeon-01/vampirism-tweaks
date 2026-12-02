@@ -4,8 +4,7 @@
   "package": "com.example.vampirismtweaks.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "UmbrellaItemMixin",
-    "VampirePlayerMixin"
+    "UmbrellaItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
