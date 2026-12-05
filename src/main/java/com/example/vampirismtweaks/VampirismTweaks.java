@@ -19,7 +19,8 @@ public class VampirismTweaks {
     private void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (!player.level().isClientSide && player.getOffhandItem().getItem() instanceof UmbrellaItem) {
-            player.addEffect(new MobEffectInstance(ModEffects.SUNSCREEN, 5, 0, false, false, false));
+            // Уровень 9 = Защита от солнца X (10), без частиц и без иконки в HUD
+            player.addEffect(new MobEffectInstance(ModEffects.SUNSCREEN, 5, 9, false, false, false));
         }
     }
 }
