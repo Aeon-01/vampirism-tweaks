@@ -1,23 +1,25 @@
 package com.example.vampirismtweaks;
 
-import org.slf4j.Logger;
-
-import com.mojang.logging.LogUtils;
-
+import de.teamlapen.vampirism.core.ModEffects;
+import de.teamlapen.vampirism.items.UmbrellaItem;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
-@Mod(VampirismTweaks.MODID)
+@Mod("vampirismtweaks")
 public class VampirismTweaks {
-    // Define mod id in a common place for everything to reference
-    public static final String MODID = "vampirismtweaks";
-    // Directly reference a slf4j logger
-    public static final Logger LOGGER = LogUtils.getLogger();
 
-    // The constructor for the mod class is the first code that is run when your mod is loaded.
-    // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
-    public VampirismTweaks(IEventBus modEventBus, ModContainer modContainer) {
+    public VampirismTweaks(IEventBus modEventBus) {
+        NeoForge.EVENT_BUS.addListener(this::onPlayerTick);
+    }
+
+    private void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (!player.level().isClientSide && player.getOffhandItem().getItem() instanceof UmbrellaItem) {
+            player.addEffect(new MobEffectInstance(ModEffects.SUNSCREEN, 5, 0, false, false, false));
+        }
     }
 }
